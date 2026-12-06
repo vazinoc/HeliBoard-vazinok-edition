@@ -41,7 +41,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     // We expect to have only one decoder in almost all cases, hence the default capacity of 1.
     // If it turns out we need several, it will get grown seamlessly.
-    private val hardwareEventDecoders: SparseArray<HardwareEventDecoder> = SparseArray(1)
+    private val hardwareEventDecoders: SparseArray<HardwareKeyboardEventDecoder> = SparseArray(1)
 
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
     private val settings = Settings.getInstance()
@@ -445,7 +445,7 @@ if (keyEvent.repeatCount == 0) {
         audioAndHapticFeedbackManager.performHapticFeedback(keyboardSwitcher.visibleKeyboardView, hapticEvent)
     }
 
-    private fun getHardwareKeyEventDecoder(deviceId: Int): HardwareEventDecoder {
+    private fun getHardwareKeyEventDecoder(deviceId: Int): HardwareKeyboardEventDecoder {
         hardwareEventDecoders.get(deviceId)?.let { return it }
 
         // TODO: create the decoder according to the specification
