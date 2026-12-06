@@ -119,8 +119,12 @@ if (keyEvent.repeatCount == 0) {
             getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
         }
     } else {
-        event = getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
-    }
+    val russianLayout =
+        RichInputMethodManager.getInstance().currentSubtypeLocale.language == "ru"
+
+    event = getHardwareKeyEventDecoder(keyEvent.deviceId)
+        .decodeHardwareKey(keyEvent, russianLayout)
+}
 
     if (event.isHandled) {
         inputLogic.onCodeInput(
