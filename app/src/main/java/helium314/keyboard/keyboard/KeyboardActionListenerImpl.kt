@@ -78,30 +78,53 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onKeyDown(keyCode: Int, keyEvent: KeyEvent): Boolean {
-        emojiAltPhysicalKeyDetector.onKeyDown(keyEvent)
-        if (!settings.current.mEnableHardwareKeyboard)
-            return false
+    emojiAltPhysicalKeyDetector.onKeyDown(keyEvent)
 
-        val event: Event
-        if (settings.current.mLocale.language == "ko") { // todo: this does not appear to be the right place
-            val subtype = keyboardSwitcher.keyboard?.mId?.subtype ?: RichInputMethodManager.getInstance().currentSubtype
-            event = HangulEventDecoder.decodeHardwareKeyEvent(subtype, keyEvent) {
-                getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
-            }
-        } else {
-            event = getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
-        }
+    // Custom hardware keyboard language switching
+    if (keyEvent.repeatCount == 0) {
 
-        if (event.isHandled) {
-            inputLogic.onCodeInput(
-                settings.current, event,
-                keyboardSwitcher.keyboardCapsMode, // TODO: this is not necessarily correct for a hardware keyboard right now
-                latinIME.mHandler
-            )
+        val altShift =
+            (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
+             keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) && keyEvent.isAltPressed ||
+            (keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
+             keyCode == KeyEvent.KEYCODE_ALT_RIGHT) && keyEvent.isShiftPressed
+
+        val ctrlSpace =
+            keyCode == KeyEvent.KEYCODE_SPACE && keyEvent.isCtrlPressed
+
+        if (altShift || ctrlSpace) {
+            latinIME.switchToNextSubtype()
             return true
         }
-        return false
     }
+
+    if (!settings.current.mEnableHardwareKeyboard)
+        return false
+
+    val event: Event
+    if (settings.current.mLocale.language == "ko") {
+        val subtype = keyboardSwitcher.keyboard?.mId?.subtype
+            ?: RichInputMethodManager.getInstance().currentSubtype
+
+        event = HangulEventDecoder.decodeHardwareKeyEvent(subtype, keyEvent) {
+            getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
+        }
+    } else {
+        event = getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
+    }
+
+    if (event.isHandled) {
+        inputLogic.onCodeInput(
+            settings.current,
+            event,
+            keyboardSwitcher.keyboardCapsMode,
+            latinIME.mHandler
+        )
+        return true
+    }
+
+    return false
+}
 
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         when (primaryCode) {
