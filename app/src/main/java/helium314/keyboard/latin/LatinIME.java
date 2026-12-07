@@ -40,6 +40,7 @@ import helium314.keyboard.keyboard.emoji.EmojiSearchActivityKt;
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.event.Event;
+import helium314.keyboard.event.HardwareKeyboardDebugLog;
 import helium314.keyboard.event.InputTransaction;
 import helium314.keyboard.keyboard.KeyboardId;
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
@@ -722,6 +723,10 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onCurrentInputMethodSubtypeChanged(InputMethodSubtype subtype) {
+                HardwareKeyboardDebugLog.INSTANCE.add(
+                "SUBTYPE_CHANGED newSubtype=" + subtype
+                + " oldSubtype=" + mRichImm.getCurrentSubtype()
+        );
         // Note that the calling sequence of onCreate() and onCurrentInputMethodSubtypeChanged()
         // is not guaranteed. It may even be called at the same time on a different thread.
         if (subtype.hashCode() == 0x7000000f) {
