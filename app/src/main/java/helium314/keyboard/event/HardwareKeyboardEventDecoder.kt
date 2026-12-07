@@ -21,6 +21,14 @@ class HardwareKeyboardEventDecoder(val mDeviceId: Int) : HardwareEventDecoder {
     }
 
     fun decodeHardwareKey(keyEvent: KeyEvent, russianLayout: Boolean): Event {
+                HardwareKeyboardDebugLog.add(
+            "DECODER key=${KeyEvent.keyCodeToString(keyEvent.keyCode)} " +
+            "unicode=0x${keyEvent.unicodeChar.toString(16)} " +
+            "shift=${keyEvent.isShiftPressed} " +
+            "ctrl=${keyEvent.isCtrlPressed} " +
+            "alt=${keyEvent.isAltPressed} " +
+            "russianLayout=$russianLayout"
+        )
 
         val keyCode = keyEvent.keyCode
         val metaState = keyEvent.metaState
@@ -38,6 +46,10 @@ class HardwareKeyboardEventDecoder(val mDeviceId: Int) : HardwareEventDecoder {
     keyEvent.unicodeChar.takeIf { it != 0 }
         ?: Event.NOT_A_CODE_POINT
 }
+                HardwareKeyboardDebugLog.add(
+            "DECODER_RESULT codePoint=0x${codePointAndFlags.toString(16)} " +
+            "preserveShortcut=$preserveShortcut"
+        )
 
         return if (KeyEvent.KEYCODE_DEL == keyCode) {
 
