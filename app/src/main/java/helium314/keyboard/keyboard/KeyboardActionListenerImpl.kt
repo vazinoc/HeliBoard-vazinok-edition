@@ -115,30 +115,29 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     emojiAltPhysicalKeyDetector.onKeyDown(keyEvent)
 
     // Custom hardware keyboard language switching
-if (keyEvent.repeatCount == 0) {
+val altShift =
+    (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
+     keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) && keyEvent.isAltPressed ||
+    (keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
+     keyCode == KeyEvent.KEYCODE_ALT_RIGHT) && keyEvent.isShiftPressed
 
-    val altShift =
-        (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
-         keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) && keyEvent.isAltPressed ||
-        (keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
-         keyCode == KeyEvent.KEYCODE_ALT_RIGHT) && keyEvent.isShiftPressed
+val ctrlSpace =
+    keyCode == KeyEvent.KEYCODE_SPACE && keyEvent.isCtrlPressed
 
-    val ctrlSpace =
-        keyCode == KeyEvent.KEYCODE_SPACE && keyEvent.isCtrlPressed
+val languageSwitch =
+    keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH
 
-    val languageSwitch =
-        keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH
+if (keyEvent.repeatCount == 0 &&
+    (altShift || ctrlSpace || languageSwitch)
+) {
+    val nextSubtype =
+        RichInputMethodManager.getInstance().getNextSubtypeInThisIme(true)
 
-    if (altShift || ctrlSpace || languageSwitch) {
-        val nextSubtype =
-            RichInputMethodManager.getInstance().getNextSubtypeInThisIme(true)
-
-        if (nextSubtype != null) {
-            latinIME.switchToSubtype(nextSubtype)
-        }
-
-        return true
+    if (nextSubtype != null) {
+        latinIME.switchToSubtype(nextSubtype)
     }
+
+    return true
 }
 
     if (!settings.current.mEnableHardwareKeyboard)
