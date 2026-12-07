@@ -70,6 +70,13 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onKeyUp(keyCode: Int, keyEvent: KeyEvent): Boolean {
+                HardwareKeyboardDebugLog.add(
+            "KEY_UP code=${KeyEvent.keyCodeToString(keyCode)} " +
+            "meta=0x${keyEvent.metaState.toString(16)} " +
+            "shift=${keyEvent.isShiftPressed} " +
+            "ctrl=${keyEvent.isCtrlPressed} " +
+            "alt=${keyEvent.isAltPressed}"
+        )
         emojiAltPhysicalKeyDetector.onKeyUp(keyEvent)
         if (!settings.current.mEnableHardwareKeyboard)
             return false
