@@ -33,13 +33,11 @@ class HardwareKeyboardEventDecoder(val mDeviceId: Int) : HardwareEventDecoder {
             keyEvent.isMetaPressed
 
         val codePointAndFlags = if (russianLayout && !preserveShortcut) {
-            russianCharacter(keyEvent)
-                ?: keyEvent.unicodeChar.takeIf { it != 0 }
-                ?: Event.NOT_A_CODE_POINT
-        } else {
-            keyEvent.unicodeChar.takeIf { it != 0 }
-                ?: Event.NOT_A_CODE_POINT
-        }
+    russianCharacter(keyEvent) ?: Event.NOT_A_CODE_POINT
+} else {
+    keyEvent.unicodeChar.takeIf { it != 0 }
+        ?: Event.NOT_A_CODE_POINT
+}
 
         return if (KeyEvent.KEYCODE_DEL == keyCode) {
 
