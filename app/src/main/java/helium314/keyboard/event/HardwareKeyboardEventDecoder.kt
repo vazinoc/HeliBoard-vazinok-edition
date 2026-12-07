@@ -112,10 +112,14 @@ class HardwareKeyboardEventDecoder(val mDeviceId: Int) : HardwareEventDecoder {
 
     private fun russianCharacter(keyEvent: KeyEvent): Int? {
 
-        val keyCode = keyEvent.keyCode
-        val shifted = keyEvent.isShiftPressed
+    val keyCode = keyEvent.keyCode
+    val shifted = keyEvent.isShiftPressed
 
-        val character = when (keyCode) {
+    if (keyEvent.isShiftPressed && keyCode == KeyEvent.KEYCODE_Q) {
+        return 'Й'.code
+    }
+
+    val character = when (keyCode) {
 
             // Верхний буквенный ряд
             KeyEvent.KEYCODE_Q -> 'й'
