@@ -69,37 +69,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         keyboardSwitcher.onReleaseKey(primaryCode, withSliding, latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState)
     }
 
-    override fun onKeyUp(keyCode: Int, keyEvent: KeyEvent): Boolean {
-    if (
-        keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
-        keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT ||
-        keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
-        keyCode == KeyEvent.KEYCODE_ALT_RIGHT
-    ) {
-        if (!keyEvent.isShiftPressed || !keyEvent.isAltPressed) {
-            languageSwitchHandled = false
-        }
-    }
-
-    HardwareKeyboardDebugLog.add(
-        "KEY_UP code=${KeyEvent.keyCodeToString(keyCode)} " +
-        "meta=0x${keyEvent.metaState.toString(16)} " +
-        "shift=${keyEvent.isShiftPressed} " +
-        "ctrl=${keyEvent.isCtrlPressed} " +
-        "alt=${keyEvent.isAltPressed}"
-    )
-
-    emojiAltPhysicalKeyDetector.onKeyUp(keyEvent)
-
-    if (!settings.current.mEnableHardwareKeyboard)
-        return false
-
-    val keyIdentifier = keyEvent.deviceId.toLong() shl 32 + keyEvent.keyCode
-    return inputLogic.mCurrentlyPressedHardwareKeys.remove(keyIdentifier)
-}
-
     override fun onKeyDown(keyCode: Int, keyEvent: KeyEvent): Boolean {
-            // Diagnostic export: Ctrl+Alt+Shift+L
+    // Diagnostic export: Ctrl+Alt+Shift+L
     if (
         keyCode == KeyEvent.KEYCODE_L &&
         keyEvent.isCtrlPressed &&
@@ -125,47 +96,43 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         "subtypeLocale=${RichInputMethodManager.getInstance().currentSubtypeLocale} " +
         "hardwareEnabled=${settings.current.mEnableHardwareKeyboard}"
     )
+
     emojiAltPhysicalKeyDetector.onKeyDown(keyEvent)
-     KeyEvent.KEYCODE_ALT_LEFT ||
-     keyCode == KeyEvent.KEYCODE_ALT_RIGHT) &&
-    !keyEvent. &&
-    !keyEvent.isAltPressed
-) {
-    languageSwitchHandled = false
-}
 
     // Custom hardware keyboard language switching
-val altShift =
-    (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
-     keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) && keyEvent.isAltPressed ||
-    (keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
-     keyCode == KeyEvent.KEYCODE_ALT_RIGHT) && keyEvent.isShiftPressed
+    val altShift =
+        (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
+         keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) && keyEvent.isAltPressed ||
+        (keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
+         keyCode == KeyEvent.KEYCODE_ALT_RIGHT) && keyEvent.isShiftPressed
 
-val ctrlSpace =
-    keyCode == KeyEvent.KEYCODE_SPACE && keyEvent.isCtrlPressed
+    val ctrlSpace =
+        keyCode == KeyEvent.KEYCODE_SPACE && keyEvent.isCtrlPressed
 
-val languageSwitch =
-    keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH
+    val languageSwitch =
+        keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH
 
-if (!languageSwitchHandled &&
-    keyEvent.repeatCount == 0 &&
-    (altShift || ctrlSpace || languageSwitch)
-) {
-    languageSwitchHandled = true
-    val nextSubtype =
-        RichInputMethodManager.getInstance().getNextSubtypeInThisIme(true)
+    if (!languageSwitchHandled &&
+        keyEvent.repeatCount == 0 &&
+        (altShift || ctrlSpace || languageSwitch)
+    ) {
+        languageSwitchHandled = true
 
-    if (nextSubtype != null) {
-        latinIME.switchToSubtype(nextSubtype)
+        val nextSubtype =
+            RichInputMethodManager.getInstance().getNextSubtypeInThisIme(true)
+
+        if (nextSubtype != null) {
+            latinIME.switchToSubtype(nextSubtype)
+        }
+
+        return true
     }
-
-    return true
-}
 
     if (!settings.current.mEnableHardwareKeyboard)
         return false
 
     val event: Event
+
     if (settings.current.mLocale.language == "ko") {
         val subtype = keyboardSwitcher.keyboard?.mId?.subtype
             ?: RichInputMethodManager.getInstance().currentSubtype
@@ -174,12 +141,12 @@ if (!languageSwitchHandled &&
             getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
         }
     } else {
-    val russianLayout =
-        RichInputMethodManager.getInstance().currentSubtypeLocale.language == "ru"
+        val russianLayout =
+            RichInputMethodManager.getInstance().currentSubtypeLocale.language == "ru"
 
-    event = getHardwareKeyEventDecoder(keyEvent.deviceId)
-        .decodeHardwareKey(keyEvent, russianLayout)
-}
+        event = getHardwareKeyEventDecoder(keyEvent.deviceId)
+            .decodeHardwareKey(keyEvent, russianLayout)
+    }
 
     if (event.isHandled) {
         inputLogic.onCodeInput(
@@ -193,7 +160,6 @@ if (!languageSwitchHandled &&
 
     return false
 }
-
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         when (primaryCode) {
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
