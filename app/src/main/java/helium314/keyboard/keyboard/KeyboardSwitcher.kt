@@ -24,6 +24,7 @@ import android.widget.Toast
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import helium314.keyboard.event.Event
+import helium314.keyboard.event.HardwareKeyboardDebugLog
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
 import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
@@ -304,10 +305,25 @@ class KeyboardSwitcher private constructor() {
     private fun setMainKeyboardFrame(settingsValues: SettingsValues, toggleState: KeyboardSwitchState) {
         val inputView = inputView ?: return
         val isGone = isImeSuppressedByHardwareKeyboard(settingsValues, toggleState)
+                HardwareKeyboardDebugLog.add(
+            "KEYBOARD_FRAME before " +
+            "toggleState=$toggleState " +
+            "hardware=${settingsValues.mHasHardwareKeyboard} " +
+            "willHide=$isGone " +
+            "keyboardShown=${inputView.keyboardView.isShown} " +
+            "keyboardGone=${inputView.keyboardView.isGone} " +
+            "wrapperShown=${inputView.wrapperView.isShown}"
+        )
         inputView.stripContainer.isVisible = latinIME.hasSuggestionStripView()
         PointerTracker.switchTo(inputView.keyboardView)
         inputView.keyboardView.isGone = isGone
         inputView.keyboardFrame.isGone = isGone
+                HardwareKeyboardDebugLog.add(
+            "KEYBOARD_FRAME after " +
+            "keyboardShown=${inputView.keyboardView.isShown} " +
+            "keyboardGone=${inputView.keyboardView.isGone} " +
+            "frameGone=${inputView.keyboardFrame.isGone}"
+        )
         inputView.wrapperView.isGone = Settings.getInstance().readShowToolbarOnly() && toggleState == KeyboardSwitchState.OTHER
         emojiPalettes?.isGone = true
         emojiPalettes?.stopEmojiPalettes()
