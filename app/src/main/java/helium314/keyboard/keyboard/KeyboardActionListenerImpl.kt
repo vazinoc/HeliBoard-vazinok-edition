@@ -35,8 +35,8 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import kotlin.math.abs
 
-class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogicprivate var languageSwitchHandled = false) : KeyboardActionListener {
-
+class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
+    private var languageSwitchHandled = false
     private val connection = inputLogic.mConnection
     private val emojiAltPhysicalKeyDetector by lazy { EmojiAltPhysicalKeyDetector(latinIME.resources) }
 
@@ -70,20 +70,33 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onKeyUp(keyCode: Int, keyEvent: KeyEvent): Boolean {
-                HardwareKeyboardDebugLog.add(
-            "KEY_UP code=${KeyEvent.keyCodeToString(keyCode)} " +
-            "meta=0x${keyEvent.metaState.toString(16)} " +
-            "shift=${keyEvent.isShiftPressed} " +
-            "ctrl=${keyEvent.isCtrlPressed} " +
-            "alt=${keyEvent.isAltPressed}"
-        )
-        emojiAltPhysicalKeyDetector.onKeyUp(keyEvent)
-        if (!settings.current.mEnableHardwareKeyboard)
-            return false
-
-        val keyIdentifier = keyEvent.deviceId.toLong() shl 32 + keyEvent.keyCode
-        return inputLogic.mCurrentlyPressedHardwareKeys.remove(keyIdentifier)
+    if (
+        keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
+        keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT ||
+        keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
+        keyCode == KeyEvent.KEYCODE_ALT_RIGHT
+    ) {
+        if (!keyEvent.isShiftPressed || !keyEvent.isAltPressed) {
+            languageSwitchHandled = false
+        }
     }
+
+    HardwareKeyboardDebugLog.add(
+        "KEY_UP code=${KeyEvent.keyCodeToString(keyCode)} " +
+        "meta=0x${keyEvent.metaState.toString(16)} " +
+        "shift=${keyEvent.isShiftPressed} " +
+        "ctrl=${keyEvent.isCtrlPressed} " +
+        "alt=${keyEvent.isAltPressed}"
+    )
+
+    emojiAltPhysicalKeyDetector.onKeyUp(keyEvent)
+
+    if (!settings.current.mEnableHardwareKeyboard)
+        return false
+
+    val keyIdentifier = keyEvent.deviceId.toLong() shl 32 + keyEvent.keyCode
+    return inputLogic.mCurrentlyPressedHardwareKeys.remove(keyIdentifier)
+}
 
     override fun onKeyDown(keyCode: Int, keyEvent: KeyEvent): Boolean {
             // Diagnostic export: Ctrl+Alt+Shift+L
