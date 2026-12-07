@@ -35,7 +35,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import kotlin.math.abs
 
-class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
+class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogicprivate var languageSwitchHandled = false) : KeyboardActionListener {
 
     private val connection = inputLogic.mConnection
     private val emojiAltPhysicalKeyDetector by lazy { EmojiAltPhysicalKeyDetector(latinIME.resources) }
@@ -113,6 +113,17 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         "hardwareEnabled=${settings.current.mEnableHardwareKeyboard}"
     )
     emojiAltPhysicalKeyDetector.onKeyDown(keyEvent)
+    if (
+    keyEvent.action == KeyEvent.ACTION_DOWN &&
+    (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
+     keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT ||
+     keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
+     keyCode == KeyEvent.KEYCODE_ALT_RIGHT) &&
+    !keyEvent.isShiftPressed &&
+    !keyEvent.isAltPressed
+) {
+    languageSwitchHandled = false
+}
 
     // Custom hardware keyboard language switching
 val altShift =
@@ -127,9 +138,11 @@ val ctrlSpace =
 val languageSwitch =
     keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH
 
-if (keyEvent.repeatCount == 0 &&
+if (!languageSwitchHandled &&
+    keyEvent.repeatCount == 0 &&
     (altShift || ctrlSpace || languageSwitch)
 ) {
+    languageSwitchHandled = true
     val nextSubtype =
         RichInputMethodManager.getInstance().getNextSubtypeInThisIme(true)
 
