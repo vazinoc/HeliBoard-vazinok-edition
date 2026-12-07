@@ -160,6 +160,34 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     return false
 }
+    override fun onKeyUp(keyCode: Int, keyEvent: KeyEvent): Boolean {
+    if (
+        keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
+        keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT ||
+        keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
+        keyCode == KeyEvent.KEYCODE_ALT_RIGHT ||
+        keyCode == KeyEvent.KEYCODE_SPACE ||
+        keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH
+    ) {
+        languageSwitchHandled = false
+    }
+
+    HardwareKeyboardDebugLog.add(
+        "KEY_UP code=${KeyEvent.keyCodeToString(keyCode)} " +
+        "meta=0x${keyEvent.metaState.toString(16)} " +
+        "shift=${keyEvent.isShiftPressed} " +
+        "ctrl=${keyEvent.isCtrlPressed} " +
+        "alt=${keyEvent.isAltPressed}"
+    )
+
+    emojiAltPhysicalKeyDetector.onKeyUp(keyEvent)
+
+    if (!settings.current.mEnableHardwareKeyboard)
+        return false
+
+    val keyIdentifier = (keyEvent.deviceId.toLong() shl 32) + keyEvent.keyCode
+    return inputLogic.mCurrentlyPressedHardwareKeys.remove(keyIdentifier)
+}
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         when (primaryCode) {
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
