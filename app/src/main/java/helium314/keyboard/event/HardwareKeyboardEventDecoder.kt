@@ -28,7 +28,7 @@ class HardwareKeyboardEventDecoder(val mDeviceId: Int) : HardwareEventDecoder {
         val shifted = keyEvent.isShiftPressed
 
         val codePointAndFlags = if (russianLayout) {
-            russianCharacter(keyCode, shifted)
+            russianCharacter(keyEvent)
                 ?: keyEvent.unicodeChar.takeIf { it != 0 }
                 ?: Event.NOT_A_CODE_POINT
         } else {
@@ -107,7 +107,92 @@ class HardwareKeyboardEventDecoder(val mDeviceId: Int) : HardwareEventDecoder {
         }
     }
 
-    private fun russianCharacter(keyCode: Int, shifted: Boolean): Int? {
+    private fun russianCharacter(keyEvent: KeyEvent): Int? {
+
+    // Не перехватываем системные и пользовательские горячие клавиши.
+    // Ctrl+C, Ctrl+V, Alt+Tab и другие сочетания остаются нетронутыми.
+    if (keyEvent.isCtrlPressed ||
+        keyEvent.isAltPressed ||
+        keyEvent.isMetaPressed
+    ) {
+        return null
+    }
+
+    val keyCode = keyEvent.keyCode
+    val shifted = keyEvent.isShiftPressed
+
+    val character = when (keyCode) {
+
+        // Верхний буквенный ряд
+        KeyEvent.KEYCODE_Q -> 'й'
+        KeyEvent.KEYCODE_W -> 'ц'
+        KeyEvent.KEYCODE_E -> 'у'
+        KeyEvent.KEYCODE_R -> 'к'
+        KeyEvent.KEYCODE_T -> 'е'
+        KeyEvent.KEYCODE_Y -> 'н'
+        KeyEvent.KEYCODE_U -> 'г'
+        KeyEvent.KEYCODE_I -> 'ш'
+        KeyEvent.KEYCODE_O -> 'щ'
+        KeyEvent.KEYCODE_P -> 'з'
+
+        KeyEvent.KEYCODE_LEFT_BRACKET -> 'х'
+        KeyEvent.KEYCODE_RIGHT_BRACKET -> 'ъ'
+
+        // Средний буквенный ряд
+        KeyEvent.KEYCODE_A -> 'ф'
+        KeyEvent.KEYCODE_S -> 'ы'
+        KeyEvent.KEYCODE_D -> 'в'
+        KeyEvent.KEYCODE_F -> 'а'
+        KeyEvent.KEYCODE_G -> 'п'
+        KeyEvent.KEYCODE_H -> 'р'
+        KeyEvent.KEYCODE_J -> 'о'
+        KeyEvent.KEYCODE_K -> 'л'
+        KeyEvent.KEYCODE_L -> 'д'
+
+        KeyEvent.KEYCODE_SEMICOLON -> 'ж'
+        KeyEvent.KEYCODE_APOSTROPHE -> 'э'
+
+        // Нижний буквенный ряд
+        KeyEvent.KEYCODE_Z -> 'я'
+        KeyEvent.KEYCODE_X -> 'ч'
+        KeyEvent.KEYCODE_C -> 'с'
+        KeyEvent.KEYCODE_V -> 'м'
+        KeyEvent.KEYCODE_B -> 'и'
+        KeyEvent.KEYCODE_N -> 'т'
+        KeyEvent.KEYCODE_M -> 'ь'
+
+        // Знаки препинания
+        KeyEvent.KEYCODE_COMMA -> 'б'
+        KeyEvent.KEYCODE_PERIOD -> 'ю'
+        KeyEvent.KEYCODE_SLASH -> '.'
+
+        // Ё
+        KeyEvent.KEYCODE_GRAVE -> 'ё'
+
+        // Цифры и символы при нажатии Shift
+        KeyEvent.KEYCODE_1 -> if (shifted) '!' else '1'
+        KeyEvent.KEYCODE_2 -> if (shifted) '"' else '2'
+        KeyEvent.KEYCODE_3 -> if (shifted) '№' else '3'
+        KeyEvent.KEYCODE_4 -> if (shifted) ';' else '4'
+        KeyEvent.KEYCODE_5 -> if (shifted) '%' else '5'
+        KeyEvent.KEYCODE_6 -> if (shifted) ':' else '6'
+        KeyEvent.KEYCODE_7 -> if (shifted) '?' else '7'
+        KeyEvent.KEYCODE_8 -> if (shifted) '*' else '8'
+        KeyEvent.KEYCODE_9 -> if (shifted) '(' else '9'
+        KeyEvent.KEYCODE_0 -> if (shifted) ')' else '0'
+
+        KeyEvent.KEYCODE_MINUS -> if (shifted) '_' else '-'
+        KeyEvent.KEYCODE_EQUALS -> if (shifted) '+' else '='
+
+        else -> return null
+    }
+
+    return if (shifted && character.isLetter()) {
+        character.uppercaseChar().code
+    } else {
+        character.code
+    }
+}
 
         val character = when (keyCode) {
 
