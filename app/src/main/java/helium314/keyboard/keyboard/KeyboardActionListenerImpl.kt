@@ -126,13 +126,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         "hardwareEnabled=${settings.current.mEnableHardwareKeyboard}"
     )
     emojiAltPhysicalKeyDetector.onKeyDown(keyEvent)
-    if (
-    keyEvent.action == KeyEvent.ACTION_DOWN &&
-    (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT ||
-     keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT ||
-     keyCode == KeyEvent.KEYCODE_ALT_LEFT ||
+     KeyEvent.KEYCODE_ALT_LEFT ||
      keyCode == KeyEvent.KEYCODE_ALT_RIGHT) &&
-    !keyEvent.isShiftPressed &&
+    !keyEvent. &&
     !keyEvent.isAltPressed
 ) {
     languageSwitchHandled = false
