@@ -14,6 +14,7 @@ import helium314.keyboard.event.HangulEventDecoder
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.event.HardwareEventDecoder
 import helium314.keyboard.event.HardwareKeyboardEventDecoder
+import helium314.keyboard.event.HardwareKeyboardDebugLog
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
@@ -78,6 +79,32 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onKeyDown(keyCode: Int, keyEvent: KeyEvent): Boolean {
+            // Diagnostic export: Ctrl+Alt+Shift+L
+    if (
+        keyCode == KeyEvent.KEYCODE_L &&
+        keyEvent.isCtrlPressed &&
+        keyEvent.isAltPressed &&
+        keyEvent.isShiftPressed &&
+        keyEvent.repeatCount == 0
+    ) {
+        HardwareKeyboardDebugLog.add("LOG EXPORT requested")
+        HardwareKeyboardDebugLog.export(latinIME)
+        return true
+    }
+
+    HardwareKeyboardDebugLog.add(
+        "KEY_DOWN code=${KeyEvent.keyCodeToString(keyCode)} " +
+        "eventCode=${KeyEvent.keyCodeToString(keyEvent.keyCode)} " +
+        "unicode=0x${keyEvent.unicodeChar.toString(16)} " +
+        "meta=0x${keyEvent.metaState.toString(16)} " +
+        "shift=${keyEvent.isShiftPressed} " +
+        "ctrl=${keyEvent.isCtrlPressed} " +
+        "alt=${keyEvent.isAltPressed} " +
+        "repeat=${keyEvent.repeatCount} " +
+        "settingsLocale=${settings.current.mLocale} " +
+        "subtypeLocale=${RichInputMethodManager.getInstance().currentSubtypeLocale} " +
+        "hardwareEnabled=${settings.current.mEnableHardwareKeyboard}"
+    )
     emojiAltPhysicalKeyDetector.onKeyDown(keyEvent)
 
     // Custom hardware keyboard language switching
